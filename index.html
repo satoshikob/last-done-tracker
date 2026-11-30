@@ -1947,8 +1947,11 @@ service cloud.firestore {
           };
           const oa = overdue(a), ob = overdue(b);
           if (oa !== ob) return oa ? -1 : 1;
-          const dl = t => (t.reminderDays && t.lastDoneAt)
-            ? toMs(t.lastDoneAt) + t.reminderDays * 86400000 : null;
+          const dl = t => {
+            if (!t.reminderDays || !t.lastDoneAt) return null;
+            const d = t.lastDoneAt.toDate ? t.lastDoneAt.toDate() : new Date(t.lastDoneAt);
+            return dayjs(d).startOf('day').valueOf() + t.reminderDays * 86400000;
+          };
           va = dl(a); vb = dl(b);
           if (va === null && vb === null) return (b.reminderDays || 0) - (a.reminderDays || 0);
           if (va === null) return 1;
